@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hogwarts Private AI Chat</title>
+  <style>
+    body { font-family: Arial; max-width: 600px; margin: 20px auto; padding: 20px; background: #f4f1eb; }
+    #chat { height: 400px; overflow-y: scroll; border: 2px solid #8b4513; padding: 15px; margin-bottom: 15px; background: #fffaf0; border-radius: 10px; }
+    .message { margin: 12px 0; padding: 12px; border-radius: 15px; }
+    .user { background: #8b4513; color: white; text-align: right; }
+    .ai { background: #f1e8d9; }
+    input { width: 72%; padding: 12px; font-size: 16px; border: 2px solid #8b4513; border-radius: 8px; }
+    button { padding: 12px 24px; font-size: 16px; background: #8b4513; color: white; border: none; border-radius: 8px; cursor: pointer; }
+    h1 { color: #8b4513; text-align: center; }
+  </style>
+</head>
+<body>
+  <h1>🪄 Hogwarts Private AI Chat</h1>
+  <div id="chat"></div>
+  <input id="userInput" type="text" placeholder="Ask the AI anything...">
+  <button onclick="sendMessage()">Send 🪄</button>
+
+  <script>
+    async function sendMessage() {
+      const input = document.getElementById('userInput');
+      const message = input.value.trim();
+      if (!message) return;
+
+      addMessage('You', message, 'user');
+      input.value = '';
+
+      try {
+        const response = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: message })
+        });
+        const data = await response.json();
+
+        if (data.error) {
+          addMessage('AI', 'Error: ' + data.error, 'ai');
+        } else {
+          addMessage('AI', data.reply, 'ai');
+        }
+      } catch (err) {
+        addMessage('AI', 'Sorry, something went wrong!', 'ai');
+      }
+    }
+
+    function addMessage(sender, text, type) {
+      const chat = document.getElementById('chat');
+      const div = document.createElement('div');
+      div.className = `message ${type}`;
+      div.innerHTML = `<strong>${sender}:</strong> ${text}`;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    document.getElementById('userInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') sendMessage();
+    });
+  </script>
+</body>
+</html>
